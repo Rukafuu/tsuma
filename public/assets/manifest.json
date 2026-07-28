@@ -62,6 +62,72 @@
       "role": "dance",
       "license": null,
       "source": null
+    },
+    {
+      "path": "animations/showcase.vrma",
+      "role": "showcase",
+      "license": null,
+      "source": null
+    },
+    {
+      "path": "animations/peace.vrma",
+      "role": "peace",
+      "license": null,
+      "source": null
+    },
+    {
+      "path": "animations/shoot.vrma",
+      "role": "shoot",
+      "license": null,
+      "source": null
+    },
+    {
+      "path": "animations/spin.vrma",
+      "role": "spin",
+      "license": null,
+      "source": null
+    },
+    {
+      "path": "animations/pose.vrma",
+      "role": "pose",
+      "license": null,
+      "source": null
+    },
+    {
+      "path": "animations/squat.vrma",
+      "role": "squat",
+      "license": null,
+      "source": null
+    },
+    {
+      "path": "animations/head-shake.vrma",
+      "role": "head_shake",
+      "license": null,
+      "source": null
+    },
+    {
+      "path": "animations/dance25.vrma",
+      "role": "dance_25",
+      "license": null,
+      "source": null
+    },
+    {
+      "path": "animations/dance28.vrma",
+      "role": "dance_28",
+      "license": null,
+      "source": null
+    },
+    {
+      "path": "animations/hack.vrma",
+      "role": "hack",
+      "license": null,
+      "source": null
+    },
+    {
+      "path": "animations/reading.vrma",
+      "role": "reading",
+      "license": null,
+      "source": null
     }
   ]
 }

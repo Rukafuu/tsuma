@@ -24,7 +24,26 @@ interface AudioListenerStatus {
 type AvatarBridgeEvent =
   | { type: 'state'; state: VoiceState }
   | { type: 'audio-level'; level: number; bands?: Record<string, number> }
-  | { type: 'animation'; animation: 'IDLE' | 'GREETING' | 'TALK' | 'CELEBRATE' | 'DANCE' }
+  | {
+      type: 'animation';
+      animation:
+        | 'IDLE'
+        | 'GREETING'
+        | 'TALK'
+        | 'CELEBRATE'
+        | 'DANCE'
+        | 'SHOWCASE'
+        | 'PEACE'
+        | 'SHOOT'
+        | 'SPIN'
+        | 'POSE'
+        | 'SQUAT'
+        | 'HEAD_SHAKE'
+        | 'DANCE_25'
+        | 'DANCE_28'
+        | 'HACK'
+        | 'READING';
+    }
   | { type: 'listener-status'; status: AudioListenerStatus }
   | { type: 'bridge-status'; connected: boolean };
 

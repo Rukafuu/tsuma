@@ -8,7 +8,24 @@ const z = require("zod/v4");
 const { version } = require("../package.json");
 
 const MCP_PATH = "/mcp";
-const ANIMATION_NAMES = ["idle", "greeting", "talk", "celebrate", "dance"];
+const ANIMATION_NAMES = [
+  "idle",
+  "greeting",
+  "talk",
+  "celebrate",
+  "dance",
+  "showcase",
+  "peace",
+  "shoot",
+  "spin",
+  "pose",
+  "squat",
+  "head_shake",
+  "dance_25",
+  "dance_28",
+  "hack",
+  "reading",
+];
 const WINDOW_ACTIONS = ["show", "hide", "toggle"];
 const SERVER_INSTRUCTIONS =
   "Persona controls the installed local desktop character. Use play_animation when the user asks for a visual reaction or it clearly supports their request. Use control_window to show, hide, or toggle Persona. Persona never speaks or plays audio. get_status is read-only.";

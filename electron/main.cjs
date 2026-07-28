@@ -1,5 +1,6 @@
 "use strict";
 
+const fs = require("node:fs");
 const path = require("node:path");
 const { pathToFileURL } = require("node:url");
 const {
@@ -42,6 +43,7 @@ let hyprlandConfigurationTimer = null;
 let hyprlandLastPosition = null;
 let rendererLoadHookAttached = false;
 const pendingRendererEvents = new Map();
+let windowPositionSaveTimer = null;
 
 app.setName("Persona");
 
@@ -49,15 +51,66 @@ function debugLog(...values) {
   if (debugEnabled) console.error("[persona]", ...values);
 }
 
+function windowStatePath() {
+  return path.join(app.getPath("userData"), "window-state.json");
+}
+
+function readSavedWindowPosition() {
+  try {
+    const value = JSON.parse(fs.readFileSync(windowStatePath(), "utf8"));
+    if (Number.isInteger(value?.x) && Number.isInteger(value?.y)) {
+      return { x: value.x, y: value.y };
+    }
+  } catch {
+    // The first launch has no saved position.
+  }
+  return null;
+}
+
+function positionIsVisible(position, bounds) {
+  const minimumVisiblePixels = 80;
+  return screen.getAllDisplays().some(({ workArea }) => {
+    const overlapWidth = Math.max(
+      0,
+      Math.min(position.x + bounds.width, workArea.x + workArea.width) -
+        Math.max(position.x, workArea.x),
+    );
+    const overlapHeight = Math.max(
+      0,
+      Math.min(position.y + bounds.height, workArea.y + workArea.height) -
+        Math.max(position.y, workArea.y),
+    );
+    return overlapWidth >= minimumVisiblePixels && overlapHeight >= minimumVisiblePixels;
+  });
+}
+
 function positionWindow(window) {
-  const display = screen.getDisplayNearestPoint(screen.getCursorScreenPoint());
   const bounds = window.getBounds();
+  const savedPosition = readSavedWindowPosition();
+  if (savedPosition && positionIsVisible(savedPosition, bounds)) {
+    window.setPosition(savedPosition.x, savedPosition.y, false);
+    return;
+  }
+  const display = screen.getDisplayNearestPoint(screen.getCursorScreenPoint());
   const margin = 24;
   window.setPosition(
     Math.round(display.workArea.x + display.workArea.width - bounds.width - margin),
     Math.round(display.workArea.y + display.workArea.height - bounds.height - margin),
     false,
   );
+}
+
+function scheduleWindowPositionSave(window) {
+  clearTimeout(windowPositionSaveTimer);
+  windowPositionSaveTimer = setTimeout(() => {
+    windowPositionSaveTimer = null;
+    if (!window || window.isDestroyed() || window.isMinimized()) return;
+    const { x, y } = window.getBounds();
+    fs.promises
+      .writeFile(windowStatePath(), `${JSON.stringify({ x, y }, null, 2)}\n`, "utf8")
+      .catch((error) => debugLog("window position save failed", error.message));
+  }, 180);
+  windowPositionSaveTimer.unref?.();
 }
 
 function scheduleHyprlandWindowConfiguration({
@@ -171,6 +224,7 @@ function createWindow() {
     });
   });
   avatarWindow.on("close", (event) => {
+    scheduleWindowPositionSave(avatarWindow);
     if (isQuitting) return;
     event.preventDefault();
     void hideOverlay();
@@ -181,8 +235,11 @@ function createWindow() {
     hyprlandConfigured = false;
     hyprlandConfiguring = false;
     rendererLoadHookAttached = false;
+    clearTimeout(windowPositionSaveTimer);
+    windowPositionSaveTimer = null;
     avatarWindow = null;
   });
+  avatarWindow.on("move", () => scheduleWindowPositionSave(avatarWindow));
 
   const rendererUrl =
     process.env.VITE_DEV_SERVER_URL ||

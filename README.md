@@ -1,27 +1,35 @@
-# Persona
+<p align="center">
+  <img src="docs/tsuma-logo.png" alt="Tsuma logo" width="240">
+</p>
 
-Persona brings an expressive character to realtime voice conversations.
+<h1 align="center">Tsuma</h1>
 
-It is a cross-platform desktop experience that gives voice interactions a
-recognizable visual identity alongside your work.
+<p align="center">
+  A cute, animated VRM companion that lives on your desktop and reacts to your AI assistant.
+</p>
 
-## Platform support
+<p align="center">
+  <strong>VRM + VRMA · MCP · Codex · Cursor · Windows, macOS and Linux</strong>
+</p>
 
-| Platform | Automatic voice output listener | Distribution |
-| --- | --- | --- |
-| Linux | PipeWire process-stream capture | AppImage and DEB |
-| Windows | WASAPI process-loopback capture | NSIS installer |
-| macOS 14.2+ | Core Audio process tap | DMG and ZIP, arm64 and x64 |
+> [!NOTE]
+> Tsuma is a customized fork of [Persona](https://github.com/xikhar/persona) by
+> [xikhar](https://github.com/xikhar). The original application source is
+> licensed under MIT.
 
-Linux requires `pw-dump` and `pw-record` on `PATH`. Windows process-loopback
-requires Windows 10 build 20348 or newer. macOS asks once for System Audio
-Recording permission.
+## What Tsuma does
 
-Each listener is scoped to the supported application's playback process. Persona
-does not capture the microphone, save audio, produce speech, transcribe content,
-or send audio over the network.
+- Renders a VRM character in a transparent, always-on-top desktop window.
+- Plays VRMA reactions requested by an AI assistant through a local MCP server.
+- Detects supported voice-app output and animates the character while it speaks.
+- Lets you drag the `•••` handle to move Tsuma; the position is restored next time.
+- Keeps the character media local, so restricted models and motions are not
+  accidentally published with the source.
 
-## Try Persona locally
+Tsuma never speaks or records your microphone. The MCP server only exposes the
+character's visual controls on `127.0.0.1`.
+
+## Quick start
 
 Requirements:
 
@@ -29,92 +37,126 @@ Requirements:
 - npm
 - A desktop session with hardware-accelerated graphics
 
-Character media is not part of the repository. Before launching, place local
-test media or redistributable media in the exact slots documented below.
-
 ```bash
+git clone <your-tsuma-repository-url>
+cd tsuma
 npm install
 npm run demo
 ```
 
-`npm run demo` builds the current renderer and launches Persona with normal
-automatic voice-output detection.
+Character media is intentionally not included. Before the first launch, add
+your own VRM and VRMA files as described in [Character assets](#character-assets).
 
-For a background launch:
+For later launches:
+
+```bash
+npm start
+```
+
+To start minimized in the background:
 
 ```bash
 npm start -- --background
 ```
 
-## Connect Persona to Codex
+## Connect an AI assistant
 
-With Persona running, register its local MCP server:
+Keep Tsuma running while the assistant is connected.
 
-```bash
-codex mcp add persona --url http://127.0.0.1:47831/mcp
-```
-
-New Codex sessions can then ask Persona to play an installed animation, show or
-hide its window, and report whether the local character and voice listener are
-active. Persona remains a separate desktop application; the MCP connection
-only exposes its own visual controls.
-
-The window intentionally contains no controls:
-
-- Scroll to zoom.
-- Left-drag to orbit.
-- Right-drag to pan.
-- Use your window manager's move gesture to reposition the window.
-
-On Hyprland, Persona also applies floating, pinned, topmost, full-opacity,
-no-blur, no-shadow, and decoration-free properties. macOS uses an all-Spaces
-topmost window. Other desktops use the strongest supported Electron window
-hints.
-
-## Build native packages
-
-Build on the operating system you are targeting:
+### Codex
 
 ```bash
-npm run dist:linux
-npm run dist:windows
-npm run dist:mac
+codex mcp add tsuma --url http://127.0.0.1:47831/mcp
 ```
 
-Outputs are written to `release/`. Windows needs Visual Studio Build Tools with
-the C++ desktop workload. macOS needs Xcode Command Line Tools and macOS 14.2+
-SDK support.
+### Cursor
 
-GitHub Actions runs the full JavaScript, renderer, native compile, and native
-self-test suite on Linux, Windows, and macOS. Prerelease tags shaped like
-`v0.1.0-beta.0` create native packages and a checksum file, but only after the
-asset release gate passes. See [Releasing](docs/RELEASING.md).
+Add this server to your Cursor MCP configuration:
 
-## Replace the character assets before publishing
+```json
+{
+  "mcpServers": {
+    "tsuma": {
+      "url": "http://127.0.0.1:47831/mcp"
+    }
+  }
+}
+```
 
-Character media is intentionally excluded from Git. Local test files must not
-be distributed. Persona's stable replacement slots are:
+The assistant can then use `play_animation`, `control_window`, and `get_status`.
+For example: “Show Tsuma and make her greet me.”
+
+## Installed animation contract
+
+The public MCP interface uses friendly names instead of file paths:
+
+| Command | Intended reaction |
+| --- | --- |
+| `idle` | Neutral idle |
+| `reading` | Reading / working idle |
+| `greeting` | Greeting |
+| `talk` | Speaking |
+| `celebrate` | Celebration |
+| `dance` | Random dance |
+| `showcase` | Character showcase |
+| `peace` | Peace sign |
+| `shoot` | Playful shooting pose |
+| `spin` | Spin |
+| `pose` | Pose |
+| `squat` | Squat |
+| `head_shake` | Head shake |
+| `dance_25` | Dance 25 |
+| `dance_28` | Dance 28 |
+| `hack` | HACK dance |
+
+An animation only works when its corresponding local `.vrma` file exists.
+
+## Window controls
+
+- Drag `•••` to move the window.
+- Scroll over the character to zoom.
+- Left-drag the character to orbit.
+- Right-drag the character to pan.
+- Use the tray icon to show, hide, or quit Tsuma.
+
+## Character assets
+
+VRM and VRMA files are ignored by Git on purpose. Add them locally under:
 
 ```text
-assets/
-├── model.vrm
-├── manifest.json
-└── animations/
-    ├── idle.vrma
-    ├── talk1.vrma
-    ├── talk2.vrma
-    ├── talk3.vrma
-    ├── greeting.vrma
-    ├── celebrate1.vrma
-    ├── celebrate2.vrma
-    ├── dance1.vrma
-    └── dance2.vrma
+public/assets/
+|-- model.vrm
+|-- manifest.json
+`-- animations/
+    |-- idle.vrma
+    |-- talk1.vrma
+    |-- talk2.vrma
+    |-- talk3.vrma
+    |-- greeting.vrma
+    |-- celebrate1.vrma
+    |-- celebrate2.vrma
+    |-- dance1.vrma
+    |-- dance2.vrma
+    |-- showcase.vrma
+    |-- peace.vrma
+    |-- shoot.vrma
+    |-- spin.vrma
+    |-- pose.vrma
+    |-- squat.vrma
+    |-- head-shake.vrma
+    |-- dance25.vrma
+    |-- dance28.vrma
+    |-- hack.vrma
+    `-- reading.vrma
 ```
 
-Replace files in place, then complete every license and source field in
-`manifest.json` and set `distributionAllowed` to `true`. Remove the VRM and
-VRMA ignore rules only when those exact files are safe to publish. The release
-workflow will fail closed until then. Read [Asset licenses](ASSET_LICENSES.md).
+`public/assets/manifest.json` is the authoritative list of slots. You may use
+different media, provided you rename the files to the expected slots and obey
+their licenses.
+
+The exact third-party media used during local development is not distributed
+with Tsuma. Sources and important restrictions are documented in
+[ASSET_LICENSES.md](ASSET_LICENSES.md).
 
 ## Development
 
@@ -124,8 +166,13 @@ npm run native:build
 npm run native:test
 ```
 
-The native listener is required before running Persona from source on macOS or
-Windows. Linux captures activity through PipeWire and does not build a helper.
+Build packages on the operating system you are targeting:
+
+```bash
+npm run dist:linux
+npm run dist:windows
+npm run dist:mac
+```
 
 More detail:
 
@@ -134,6 +181,13 @@ More detail:
 - [Release process](docs/RELEASING.md)
 - [Security policy](SECURITY.md)
 
-Persona application source is licensed under the [MIT License](LICENSE).
-Bundled character assets are excluded from that license and remain test-only
-until replaced and documented.
+## Credits and license
+
+- Tsuma is based on [Persona](https://github.com/xikhar/persona), created by
+  [xikhar](https://github.com/xikhar).
+- The application source remains available under the [MIT License](LICENSE).
+- The Tsuma logo was created for this fork and is included in the repository.
+- Third-party VRM and VRMA media is not covered by the MIT license and is not
+  included.
+
+See [ASSET_LICENSES.md](ASSET_LICENSES.md) before distributing a build.

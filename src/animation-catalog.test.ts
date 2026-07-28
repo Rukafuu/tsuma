@@ -13,22 +13,35 @@ describe('Persona animation contract', () => {
       'celebrate2.vrma',
       'dance1.vrma',
       'dance2.vrma',
+      'dance25.vrma',
+      'dance28.vrma',
       'greeting.vrma',
+      'hack.vrma',
+      'head-shake.vrma',
       'idle.vrma',
+      'peace.vrma',
+      'pose.vrma',
+      'reading.vrma',
+      'shoot.vrma',
+      'showcase.vrma',
+      'spin.vrma',
+      'squat.vrma',
       'talk1.vrma',
       'talk2.vrma',
       'talk3.vrma',
     ]);
     expect(ANIMATION_MAP.IDLE).toEqual(['idle.vrma']);
     expect(ANIMATION_MAP.TALK).toHaveLength(3);
-    expect(ANIMATION_MAP.DANCE).toHaveLength(2);
+    expect(ANIMATION_MAP.DANCE).toHaveLength(4);
+    expect(ANIMATION_MAP.GREETING).toEqual(['greeting.vrma']);
+    expect(ANIMATION_MAP.HEAD_SHAKE).toEqual(['head-shake.vrma']);
   });
 
   it('can select every multi-clip category without escaping that category', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0.999);
     expect(randomAnimation('TALK')).toBe('talk3.vrma');
-    expect(randomAnimation('CELEBRATE')).toBe('celebrate2.vrma');
-    expect(randomAnimation('DANCE')).toBe('dance2.vrma');
+    expect(randomAnimation('CELEBRATE')).toBe('squat.vrma');
+    expect(randomAnimation('DANCE')).toBe('spin.vrma');
     vi.restoreAllMocks();
   });
 

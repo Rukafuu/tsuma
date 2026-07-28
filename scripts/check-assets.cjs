@@ -17,6 +17,17 @@ const EXPECTED_ASSETS = [
   "animations/celebrate2.vrma",
   "animations/dance1.vrma",
   "animations/dance2.vrma",
+  "animations/showcase.vrma",
+  "animations/peace.vrma",
+  "animations/shoot.vrma",
+  "animations/spin.vrma",
+  "animations/pose.vrma",
+  "animations/squat.vrma",
+  "animations/head-shake.vrma",
+  "animations/dance25.vrma",
+  "animations/dance28.vrma",
+  "animations/hack.vrma",
+  "animations/reading.vrma",
 ];
 
 function listRuntimeAssets(directory = ASSET_ROOT, prefix = "") {

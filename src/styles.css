@@ -28,6 +28,39 @@ body {
   background: transparent !important;
 }
 
+.window-drag-handle {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  z-index: 10;
+  display: grid;
+  width: 58px;
+  height: 24px;
+  place-items: center;
+  color: rgb(255 255 255 / 72%);
+  font: 700 16px/1 system-ui, sans-serif;
+  letter-spacing: 4px;
+  user-select: none;
+  cursor: grab;
+  opacity: 0.45;
+  border: 1px solid rgb(255 255 255 / 20%);
+  border-radius: 999px;
+  background: rgb(20 20 26 / 46%);
+  box-shadow: 0 4px 18px rgb(0 0 0 / 18%);
+  transform: translateX(-50%);
+  transition: opacity 140ms ease, background 140ms ease;
+  -webkit-app-region: drag;
+}
+
+.window-drag-handle:hover {
+  opacity: 1;
+  background: rgb(20 20 26 / 72%);
+}
+
+.window-drag-handle:active {
+  cursor: grabbing;
+}
+
 .app canvas {
   display: block;
   width: 100% !important;

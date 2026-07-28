@@ -74,6 +74,12 @@ export function App() {
 
   return (
     <main className="app">
+      <div
+        className="window-drag-handle"
+        title="Arraste para mover a Persona"
+        aria-label="Arraste para mover a Persona"
+        role="toolbar"
+      >•••</div>
       <Scene
         animation={animation}
         audioLevel={audioLevel}
