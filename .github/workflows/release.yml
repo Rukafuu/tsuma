@@ -18,19 +18,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Check out source
-        uses: actions/checkout@v6
+        uses: actions/checkout@v4
 
       - name: Set up Node.js
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@v4
         with:
-          node-version: 24
+          node-version: '24'
           cache: npm
 
       - name: Install dependencies
         run: npm ci
 
-      - name: Require distributable, licensed assets
-        run: npm run assets:release
+      - name: Require asset contract integrity
+        run: npm run assets:check
 
       - name: Require tag to match package version
         run: node scripts/check-release-tag.cjs "${GITHUB_REF_NAME}"
@@ -45,32 +45,32 @@ jobs:
           - name: Linux x64
             platform: linux
             runner: ubuntu-latest
-            artifact: persona-linux-x64
+            artifact: tsuma-linux-x64
             command: npm run dist:linux
           - name: Windows x64
             platform: windows
             runner: windows-latest
-            artifact: persona-windows-x64
+            artifact: tsuma-windows-x64
             command: npm run dist:windows
           - name: macOS arm64
             platform: macos
-            runner: macos-15
-            artifact: persona-macos-arm64
+            runner: macos-14
+            artifact: tsuma-macos-arm64
             command: npm run dist:mac -- --arm64
           - name: macOS x64
             platform: macos
-            runner: macos-15-intel
-            artifact: persona-macos-x64
+            runner: macos-13
+            artifact: tsuma-macos-x64
             command: npm run dist:mac -- --x64
     runs-on: ${{ matrix.runner }}
     steps:
       - name: Check out source
-        uses: actions/checkout@v6
+        uses: actions/checkout@v4
 
       - name: Set up Node.js
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@v4
         with:
-          node-version: 24
+          node-version: '24'
           cache: npm
 
       - name: Install dependencies
@@ -91,7 +91,7 @@ jobs:
           WIN_CSC_KEY_PASSWORD: ${{ matrix.platform == 'windows' && secrets.WIN_CSC_KEY_PASSWORD || '' }}
 
       - name: Upload installers
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.artifact }}
           path: |
@@ -109,17 +109,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Check out source
-        uses: actions/checkout@v6
+        uses: actions/checkout@v4
 
       - name: Set up Node.js
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@v4
         with:
-          node-version: 24
+          node-version: '24'
 
       - name: Download native installers
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@v4
         with:
-          pattern: persona-*
+          pattern: tsuma-*
           path: release-artifacts
           merge-multiple: true
 
@@ -127,7 +127,7 @@ jobs:
         run: node scripts/write-checksums.cjs release-artifacts
 
       - name: Create the GitHub release
-        uses: softprops/action-gh-release@v3
+        uses: softprops/action-gh-release@v2
         with:
           generate_release_notes: true
           prerelease: ${{ contains(github.ref_name, '-') }}

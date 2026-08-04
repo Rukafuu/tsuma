@@ -23,16 +23,16 @@ jobs:
           - name: Windows x64
             runner: windows-latest
           - name: macOS arm64
-            runner: macos-15
+            runner: macos-14
     runs-on: ${{ matrix.runner }}
     steps:
       - name: Check out source
-        uses: actions/checkout@v6
+        uses: actions/checkout@v4
 
       - name: Set up Node.js
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@v4
         with:
-          node-version: 24
+          node-version: '24'
           cache: npm
 
       - name: Install dependencies
