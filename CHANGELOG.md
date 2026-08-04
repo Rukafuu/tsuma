@@ -1,14 +1,14 @@
 # Changelog
 
-## 0.1.0-beta.0 - In progress
+All notable changes to **Tsuma** will be documented in this file.
 
-Persona's first beta is under active development.
+## v0.1.0-alpha - 2026-08-04
 
-- Realtime character animation and amplitude-driven lip sync.
-- PipeWire, WASAPI process-loopback, and Core Audio process-tap listeners.
-- Transparent desktop presence with manual lifecycle, tray controls, shortcut,
-  URL protocol, always-on-top behavior, zoom, orbit, and pan.
-- Short-silence speech holding and smooth animation crossfades.
-- Stable, replaceable model and animation slots with a strict release license
-  gate.
-- Linux, Windows, macOS arm64, and macOS x64 validation and release workflows.
+### Added & Refined
+- Initial public release preparation as **Tsuma** (*"Tsuma doesn't generate intelligence. She visualizes it."*).
+- Restructured documentation into modular guides under `docs/` (`INSTALLATION.md`, `ARCHITECTURE.md`, `ANIMATION_API.md`, `DEVELOPMENT.md`, `FAQ.md`).
+- Redesigned landing page `README.md` with interactive Mermaid architecture diagrams, demo placeholders, and compatibility tables.
+- Model Context Protocol (MCP) Streamable HTTP transport for AI assistants (Codex and Cursor).
+- High-level Animation Contracts decoupling AI intent from raw asset keyframes.
+- Multi-platform native audio lip-sync listeners (Windows WASAPI, macOS Core Audio, Linux PipeWire).
+- Safe local asset asset management isolation (`public/assets/`).

@@ -1,21 +1,21 @@
 {
-  "name": "persona",
-  "version": "0.1.0-beta.0",
-  "description": "A realtime character presence for desktop voice experiences.",
+  "name": "tsuma",
+  "version": "0.1.0-alpha",
+  "description": "A lightweight desktop companion that brings expressive animations to AI coding assistants through the Model Context Protocol (MCP). Tsuma doesn't generate intelligence. She visualizes it.",
   "author": {
-    "name": "xikhar",
-    "email": "xikhar@users.noreply.github.com"
+    "name": "Rukafuu",
+    "url": "https://github.com/Rukafuu"
   },
-  "desktopName": "persona.desktop",
+  "desktopName": "tsuma.desktop",
   "private": true,
   "license": "MIT",
-  "homepage": "https://github.com/xikhar/persona#readme",
+  "homepage": "https://github.com/Rukafuu/tsuma#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/xikhar/persona.git"
+    "url": "git+https://github.com/Rukafuu/tsuma.git"
   },
   "bugs": {
-    "url": "https://github.com/xikhar/persona/issues"
+    "url": "https://github.com/Rukafuu/tsuma/issues"
   },
   "engines": {
     "node": ">=24"
@@ -33,7 +33,7 @@
     "dev": "concurrently -k \"vite\" \"wait-on http://127.0.0.1:5173 && cross-env VITE_DEV_SERVER_URL=http://127.0.0.1:5173 electron .\"",
     "build": "tsc -b && vite build",
     "test": "npm run test:node && npm run test:renderer",
-    "test:node": "node --test electron/*.test.cjs scripts/*.test.cjs",
+    "test:node": "node --test electron scripts",
     "test:renderer": "vitest run",
     "lint": "eslint .",
     "start": "electron .",
@@ -79,17 +79,17 @@
     "wait-on": "^9.0.3"
   },
   "build": {
-    "appId": "com.xikhar.persona",
-    "productName": "Persona",
+    "appId": "com.rukafuu.tsuma",
+    "productName": "Tsuma",
     "asar": true,
     "directories": {
       "output": "release"
     },
     "protocols": [
       {
-        "name": "Persona",
+        "name": "Tsuma",
         "schemes": [
-          "persona"
+          "tsuma"
         ]
       }
     ],
@@ -103,10 +103,10 @@
     ],
     "linux": {
       "category": "Utility",
-      "executableName": "persona",
+      "executableName": "tsuma",
       "icon": "build/icon.png",
       "syncDesktopName": true,
-      "artifactName": "Persona-${version}-linux-${arch}.${ext}",
+      "artifactName": "Tsuma-${version}-linux-${arch}.${ext}",
       "target": [
         "AppImage",
         "deb"
@@ -116,7 +116,7 @@
       "target": [
         "nsis"
       ],
-      "artifactName": "Persona-${version}-windows-${arch}-setup.${ext}",
+      "artifactName": "Tsuma-${version}-windows-${arch}-setup.${ext}",
       "icon": "build/icon.png",
       "requestedExecutionLevel": "asInvoker",
       "signExts": [
@@ -134,14 +134,14 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "Persona"
+      "shortcutName": "Tsuma"
     },
     "mac": {
       "target": [
         "dmg",
         "zip"
       ],
-      "artifactName": "Persona-${version}-macos-${arch}.${ext}",
+      "artifactName": "Tsuma-${version}-macos-${arch}.${ext}",
       "category": "public.app-category.utilities",
       "icon": "build/icon.png",
       "minimumSystemVersion": "14.2.0",
@@ -152,7 +152,7 @@
         "Contents/Resources/native/darwin/persona-audio-listener"
       ],
       "extendInfo": {
-        "NSAudioCaptureUsageDescription": "Persona listens to supported voice-app output levels to animate your character. Audio is processed in memory and is never stored."
+        "NSAudioCaptureUsageDescription": "Tsuma listens to supported voice-app output levels to animate your character. Audio is processed in memory and is never stored."
       },
       "extraResources": [
         {

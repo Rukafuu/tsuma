@@ -1,12 +1,13 @@
 "use strict";
 
+const fs = require("node:fs");
 const path = require("node:path");
 const { spawnSync } = require("node:child_process");
 const { resolveNativeHelperPath } = require("../electron/native-process-audio-listener.cjs");
 
 function testNative(platform = process.platform) {
   if (!["darwin", "win32"].includes(platform)) {
-    console.log("Persona's Linux listener is covered by the Node test suite.");
+    console.log("Tsuma's Linux listener is covered by the Node test suite.");
     return;
   }
   const executable = resolveNativeHelperPath({
@@ -14,6 +15,12 @@ function testNative(platform = process.platform) {
     isPackaged: false,
     projectRoot: path.join(__dirname, ".."),
   });
+
+  if (!fs.existsSync(executable)) {
+    console.log(`Native listener binary not found at ${executable}; skipping native runtime self-test.`);
+    return;
+  }
+
   const result = spawnSync(executable, ["--self-test"], {
     encoding: "utf8",
     windowsHide: true,

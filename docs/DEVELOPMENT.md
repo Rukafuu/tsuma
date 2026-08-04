@@ -1,101 +1,81 @@
-# Developing Persona
+# Developing Tsuma
 
-## Architecture
+This document covers development workflows, build procedures, testing, and native platform helpers for **Tsuma**.
 
-Persona has four intentionally narrow layers:
+---
 
-1. Native listeners discover a supported voice process and calculate a
-   normalized output level.
-2. The Electron main process owns lifecycle, window behavior, tray commands,
-   URL handling, the local adapter, and Persona's MCP controls.
-3. The sandboxed preload exposes only normalized Persona events.
-4. React and Three.js render the model, blend VRMA motion, and drive VRM
-   expressions.
+## Architecture Overview
 
-No renderer code has filesystem, process, or raw-audio access.
+Tsuma maintains four narrow layers:
 
-## MCP contract
+1. **Native Listeners**: Discover supported voice processes and calculate normalized output levels (`0.0` to `1.0`).
+2. **Electron Main Process**: Controls application lifecycle, transparent window state, tray menu, MCP server, and IPC events.
+3. **Sandboxed Preload**: Exposes strict IPC bridge boundaries to the WebGL renderer.
+4. **React & Three.js Renderer**: Renders the 3D VRM model and blends VRMA animations.
 
-`electron/mcp-server.cjs` owns the Codex-facing tool schemas and translates
-validated tool calls into narrow main-process callbacks. It does not receive
-the Electron application object, renderer access, arbitrary animation paths, or
-shell execution.
+No renderer code has direct filesystem, process, or raw audio access.
 
-The existing loopback server routes `POST /mcp` into a fresh stateless
-Streamable HTTP transport for each request. This keeps the MCP layer
-request-response only: Persona does not need sessions, server-initiated
-notifications, or an additional listening port.
+---
 
-When extending the server:
+## MCP Server Development
 
-- prefer a small product action over exposing an internal Electron primitive;
-- validate every argument with a closed schema;
-- mark read-only and side-effecting tools accurately;
-- keep the server instructions self-contained; and
-- add a protocol-level client test for discovery, valid calls, and rejected
-  input.
+`electron/mcp-server.cjs` owns the MCP schemas and translates validated tool calls into main process actions.
 
-## Listener contract
+- **Port**: `127.0.0.1:47831` (overridable via `TSUMA_BRIDGE_PORT` or `PERSONA_BRIDGE_PORT`).
+- **Transport**: Stateless Streamable HTTP transport.
 
-All operating systems implement:
+When adding or extending MCP tools:
+- Keep tool inputs strictly validated with Zod / JSON schemas.
+- Mark read-only vs side-effecting tools accurately.
+- Add protocol-level tests in `electron/mcp-server.test.cjs`.
 
-- `onSession(active)` for coarse lifecycle;
-- `onActivity("listening" | "speaking")`;
-- `onLevel(0..1)` for lip movement; and
-- `onStatus(...)` for diagnostics.
+---
 
-`AudioActivityGate` owns the shared short-silence behavior. Lips follow every
-level immediately. The body remains in its talking motion for 900 ms of silence
-before returning to listening, preventing sentence gaps from causing abrupt
-animation changes.
-
-Linux implements the contract directly with PipeWire commands. macOS and
-Windows helpers write newline-delimited JSON to stdout:
-
-```json
-{"type":"ready","source":"Windows process audio"}
-{"type":"level","level":0.21}
-```
-
-## Commands
+## Developer Commands
 
 ```bash
-npm run lint
-npm test
-npm run assets:check
-npm run build
-npm run native:build
-npm run native:test
+# Code quality & safety checks
+npm run check
+
+# Individual sub-commands
+npm run lint          # Run ESLint
+npm test              # Run Node & Renderer unit tests
+npm run assets:check  # Verify local VRM/VRMA asset safety & manifests
+npm run build         # TypeScript build & Vite bundle
+
+# Local execution
+npm run dev           # Start Vite dev server & Electron in watch mode
+npm start             # Start pre-built Electron app
+
+# Native build & tests
+npm run native:build  # Compile platform native audio helper
+npm run native:test   # Execute native listener unit tests
 ```
 
-`npm run check` runs the platform-neutral checks together.
+---
 
-The native build command:
+## Packaging Distributions
 
-- does nothing on Linux because the runtime uses installed PipeWire commands;
-- compiles Objective-C++ against Core Audio on macOS; and
-- locates Visual Studio Build Tools and compiles C++ against WASAPI on Windows.
+Target builds must be run on their corresponding operating systems:
 
-Linux packaging detects NixOS and runs `fpm` from `nixpkgs#fpm`, avoiding the
-upstream bundled FPM wrapper's `/bin/bash` assumption. Other distributions use
-electron-builder's bundled packaging tool.
+```bash
+# Linux
+npm run dist:linux
+npm run dist:appimage
 
-## Test coverage
+# Windows
+npm run dist:windows
 
-The Node suite covers MCP discovery and tool calls, the bridge boundary, URL
-protocol, Hyprland rules, PipeWire selection and PCM normalization, process
-discovery on macOS and Windows, native NDJSON parsing, shared pause smoothing,
-listener lifecycle, asset safety, and release checksums.
+# macOS
+npm run dist:mac
+```
 
-Vitest covers the stable animation replacement contract. GitHub Actions then
-compiles and self-tests the native helper on its real operating system and
-builds the renderer on all three platforms.
+---
 
-Headless CI cannot create a real Codex voice call or approve operating-system
-audio permissions. Before a release, manually run the checklist in
-[RELEASING.md](RELEASING.md) on each platform.
+## Testing Strategy
 
-## Native API references
+- **Node Suite**: Tests MCP tool discovery, JSON-RPC handling, loopback security, and native helper IPC parsing.
+- **Vitest Suite**: Tests Three.js animation blending contract and React component state.
+- **Native Suite**: Exercises C++ / WASAPI (Windows), Objective-C++ / Core Audio (macOS), and PipeWire (Linux) listeners.
 
-- Apple: [Capturing system audio with Core Audio taps](https://developer.apple.com/documentation/coreaudio/capturing-system-audio-with-core-audio-taps)
-- Microsoft: [Application loopback audio capture](https://learn.microsoft.com/en-us/samples/microsoft/windows-classic-samples/applicationloopbackaudio-sample/)
+Refer to [RELEASING.md](RELEASING.md) for pre-release verification steps.
